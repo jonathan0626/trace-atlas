@@ -1,0 +1,58 @@
+![Trace Atlas · Replay the timeline. Follow the evidence.](docs/images/cover.webp)
+
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="#three-cases">Case guide</a> &nbsp;·&nbsp;
+  <a href="docs/design.md">Decision logic</a> &nbsp;·&nbsp;
+  <a href="#command-line">CLI</a>
+</p>
+
+At 07:13, an archive read needs review. Three minutes later, a verified work order explains it. **Trace Atlas** lets you rewind the case and inspect exactly which observations changed the decision.
+
+![Desktop and mobile views of the same incident timeline](docs/images/dashboard.webp)
+
+<p align="center">
+  <a href="docs/images/desktop.webp">Desktop</a> ·
+  <a href="docs/images/mobile.webp">Mobile</a> ·
+  <a href="docs/images/detail.webp">Event details</a> ·
+  <a href="docs/images/approval.webp">Approval record</a>
+</p>
+
+## Quick start
+
+Open `dist/Trace-Atlas.html` in a modern browser. If you're starting from source, create it with Node.js 22 or later.
+
+```sh
+node tools/build.js
+```
+
+The single HTML file works offline. It contains three original cases, 30 fictional observations and the replay engine. No package installation, credentials or live systems are required.
+
+## Three cases
+
+Choose **Case library** to switch scenarios. Select a timeline point to move the cursor or choose a linked signal to inspect the evidence.
+
+| Case | Try this | What changes |
+| --- | --- | --- |
+| 017 · After-hours archive access | Compare steps 8 and 9 | Three signals for one account and device span 12 minutes. The archive read opens a review. |
+| 018 · Print proof verification | Advance from step 7 to 8, then rewind | An approval explains the activity. Rewinding restores the earlier decision. |
+| 019 · Shared workstation handoff | Compare the accounts at steps 4 and 8 | The archive read belongs to another account. The two observations stay separate from the read. |
+
+Use **Space** to play or pause and the **arrow keys** to step through events when the page has focus. The slider advances one event at a time. The chart preserves the elapsed time between events.
+
+## Command line
+
+```sh
+node cli.js --list
+node cli.js CASE-018 --step 7 --format json
+node cli.js CASE-018 --step 8 --format html > review.html
+node --test
+```
+
+Both interfaces use the same [correlation engine](src/analysis.js) and [report generator](src/report.js). Exports include every event through the selected step, even if you filter the table. Future observations stay out of the assessment and report.
+
+## Scope
+
+Trace Atlas demonstrates deterministic reasoning over synthetic events. The 15-minute rule is a design choice for these examples. A review is a request for context. No live monitoring, external connections or device actions are involved.
+
+[Architecture and tests](docs/design.md) · [Generated cases](src/cases.js) · [Asset credits](licenses/README.md)

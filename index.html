@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Trace Atlas · Case replay</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="src/style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to case</a>
+  <header>
+    <div class="frame topbar">
+      <a class="brand" href="#replay"><img width="33" height="33" alt="" src="assets/mark.svg">Trace Atlas</a>
+      <nav aria-label="Views">
+        <a href="#replay" id="nav-replay"><i data-icon="Activity"></i>Case replay</a>
+        <a href="#events" id="nav-events"><i data-icon="Rows3"></i>Event log</a>
+        <a href="#library" id="nav-library"><i data-icon="Layers"></i>Case library</a>
+      </nav>
+      <div class="top-actions">
+        <span class="sandbox"><i></i>Synthetic data</span>
+        <button data-action="guide" class="square" title="How it works" aria-label="How it works"><i data-icon="CircleHelp"></i></button>
+        <button class="primary" data-action="export"><i data-icon="Download"></i>Export<span> report</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" class="frame">
+    <section id="case">
+      <div class="mast">
+        <div class="landscape" aria-hidden="true">
+          <img class="field" src="assets/field.svg" alt="">
+          <img class="radar" src="assets/radar.webp" alt="">
+        </div>
+        <div class="case-meta">
+          <button class="switch" data-action="cases" aria-label="Switch case"><span id="code"></span><i data-icon="ChevronDown"></i></button>
+          <time id="date"></time>
+        </div>
+        <h1 id="title"></h1>
+        <div class="facts" id="facts"></div>
+      </div>
+      <div id="replay" class="board">
+        <section class="card timeline" aria-label="Interactive timeline">
+          <div class="card-top">
+            <h2>Event timeline</h2>
+            <div class="legend">
+              <span><i class="key ordinary"></i>Observed</span>
+              <span><i class="key signal"></i>Linked</span>
+              <span><i class="key queued"></i>Upcoming</span>
+            </div>
+          </div>
+          <div id="plot"></div>
+          <div class="player">
+            <button class="square" data-action="first" aria-label="Restart" title="Restart"><i data-icon="RotateCcw"></i></button>
+            <button class="square" data-action="prev" aria-label="Previous event" title="Previous event"><i data-icon="StepBack"></i></button>
+            <button id="play" data-action="play" aria-label="Play"></button>
+            <button class="square" data-action="next" aria-label="Next event" title="Next event"><i data-icon="StepForward"></i></button>
+            <input type="range" min="1" step="1" id="step" aria-label="Event number">
+            <span id="counter"></span>
+            <button class="speed" data-action="speed" title="Change playback speed" aria-label="Change playback speed">1×</button>
+          </div>
+        </section>
+        <aside id="assessment" class="card" aria-label="Assessment"></aside>
+      </div>
+      <section class="card log" aria-label="Observed events">
+        <div class="card-top log-top">
+          <div class="log-title"><h2 id="log-heading">Recent events</h2><span id="total"></span></div>
+          <div class="filters">
+            <label class="search"><i data-icon="Search"></i><input id="query" type="search" placeholder="Search events" aria-label="Search events" autocomplete="off"></label>
+            <label class="source"><i data-icon="ListFilter"></i>
+              <select id="source" aria-label="Filter by source">
+                <option value="all">All sources</option>
+                <option value="identity">Identity</option>
+                <option value="device">Device</option>
+                <option value="storage">Storage</option>
+                <option value="policy">Policy</option>
+              </select>
+              <i data-icon="ChevronDown"></i>
+            </label>
+          </div>
+        </div>
+        <div id="rows"></div>
+      </section>
+    </section>
+    <section id="library" hidden>
+      <div class="library-copy"><h1>Case library</h1><p>Explore three fictional shifts in a design studio. Each case opens at a decision point.</p></div>
+      <div id="cases"></div>
+    </section>
+    <footer><span>Trace Atlas <b>·</b> Offline replay with fictional events</span><button data-action="guide">How it works <i data-icon="ArrowUpRight"></i></button></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button class="square" data-action="close" aria-label="Close"><i data-icon="X"></i></button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div id="message" role="status" hidden></div>
+  <noscript>Enable JavaScript to explore these three offline cases.</noscript>
+</body>
+</html>
