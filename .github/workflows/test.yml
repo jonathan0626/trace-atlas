@@ -20,5 +20,5 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node --test
-      - run: node tools/build.js
+      - run: node tools/release.js
       - run: node cli.js CASE-018 --step 7 --format json

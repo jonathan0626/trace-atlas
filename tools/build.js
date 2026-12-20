@@ -22,6 +22,7 @@ const map = JSON.stringify({ imports });
 const hash = s => "'sha256-" + createHash("sha256").update(s).digest("base64") + "'";
 const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src data: ${hash(boot)} ${hash(map)}; base-uri 'none'; form-action 'none'`;
 const page = read("index.html")
+  .replace(/^  <meta (?:property="og:|name="twitter:).*\n/gm, "")
   .replace("assets/radar.webp", asset("image/webp", "radar.webp"))
   .replaceAll("assets/mark.svg", asset("image/svg+xml", "mark.svg"))
   .replace("assets/field.svg", asset("image/svg+xml", "field.svg"))

@@ -1,7 +1,8 @@
-![Trace Atlas · Replay the timeline. Follow the evidence.](docs/images/cover.webp)
+[![Trace Atlas · Replay the timeline. Follow the evidence.](docs/images/cover.webp)](https://jonathan0626.github.io/trace-atlas/)
 
 <p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="https://jonathan0626.github.io/trace-atlas/"><strong>Open live demo</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/jonathan0626/trace-atlas/releases/download/v1.0.0/Trace-Atlas.html">Download offline</a> &nbsp;·&nbsp;
   <a href="#three-cases">Case guide</a> &nbsp;·&nbsp;
   <a href="docs/design.md">Decision logic</a> &nbsp;·&nbsp;
   <a href="#command-line">CLI</a>
@@ -20,13 +21,15 @@ At 07:13, an archive read needs review. Three minutes later, a verified work ord
 
 ## Quick start
 
-Open `dist/Trace-Atlas.html` in a modern browser. If you're starting from source, create it with Node.js 22 or later.
+Open the [live demo](https://jonathan0626.github.io/trace-atlas/) or [download the offline HTML](https://github.com/jonathan0626/trace-atlas/releases/download/v1.0.0/Trace-Atlas.html) and open it in a modern browser. Choose **Case library → Print proof verification** and advance one step to see the approval change the assessment.
+
+To build `dist/Trace-Atlas.html` from source, use Node.js 22 or later.
 
 ```sh
 node tools/build.js
 ```
 
-The single HTML file works offline. It contains three original cases, 30 fictional observations and the replay engine. No package installation, credentials or live systems are required.
+The portable file contains three original cases, 30 fictional observations and the replay engine. No package installation or account is required. The [release](https://github.com/jonathan0626/trace-atlas/releases/tag/v1.0.0) also includes sample reports and SHA-256 checksums.
 
 ## Three cases
 
@@ -53,6 +56,6 @@ Both interfaces use the same [correlation engine](src/analysis.js) and [report g
 
 ## Scope
 
-Trace Atlas demonstrates deterministic reasoning over synthetic events. The 15-minute rule is a design choice for these examples. A review is a request for context. No live monitoring, external connections or device actions are involved.
+Trace Atlas demonstrates deterministic reasoning over synthetic events. The 15-minute rule is a design choice for these examples. A review is a request for context. All analysis runs locally, with no monitoring, telemetry collection or actions on devices.
 
 [Architecture and tests](docs/design.md) · [Generated cases](src/cases.js) · [Asset credits](licenses/README.md)
