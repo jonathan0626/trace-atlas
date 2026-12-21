@@ -21,8 +21,7 @@ const boot = 'import "atlas-app";';
 const map = JSON.stringify({ imports });
 const hash = s => "'sha256-" + createHash("sha256").update(s).digest("base64") + "'";
 const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src data: ${hash(boot)} ${hash(map)}; base-uri 'none'; form-action 'none'`;
-const page = read("index.html")
-  .replace(/^  <meta (?:property="og:|name="twitter:).*\n/gm, "")
+export const viewer = read("index.html")
   .replace("assets/radar.webp", asset("image/webp", "radar.webp"))
   .replaceAll("assets/mark.svg", asset("image/svg+xml", "mark.svg"))
   .replace("assets/field.svg", asset("image/svg+xml", "field.svg"))
@@ -32,6 +31,8 @@ const page = read("index.html")
   <script type="importmap">${map}</script>
   <script type="module">${boot}</script>`);
 
+// Link previews belong to the hosted page only. Both versions embed the same app.
+const offline = viewer.replace(/^  <meta (?:property="og:|name="twitter:).*\n/gm, "");
 mkdirSync(resolve(root, "dist"), { recursive: true });
-writeFileSync(resolve(root, "dist/Trace-Atlas.html"), page);
+writeFileSync(resolve(root, "dist/Trace-Atlas.html"), offline);
 console.log("Built dist/Trace-Atlas.html");

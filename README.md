@@ -1,7 +1,12 @@
 [![Trace Atlas · Replay the timeline. Follow the evidence.](docs/images/cover.webp)](https://jonathan0626.github.io/trace-atlas/)
 
 <p align="center">
-  <a href="https://jonathan0626.github.io/trace-atlas/"><strong>Open live demo</strong></a> &nbsp;·&nbsp;
+  <a href="https://jonathan0626.github.io/trace-atlas/"><img src="./docs/images/demo.svg" width="232" alt="Open the Trace Atlas case viewer"></a>
+  <br>
+  <sub>Replay three fictional cases. Step forward or rewind to see how each decision changes.</sub>
+</p>
+
+<p align="center">
   <a href="https://github.com/jonathan0626/trace-atlas/releases/download/v1.0.0/Trace-Atlas.html">Download offline</a> &nbsp;·&nbsp;
   <a href="#three-cases">Case guide</a> &nbsp;·&nbsp;
   <a href="docs/design.md">Decision logic</a> &nbsp;·&nbsp;
@@ -31,6 +36,8 @@ To build `dist/Trace-Atlas.html` from source, use Node.js 22 or later.
 ```sh
 node tools/build.js
 ```
+
+To reproduce the live site, run `node tools/build-demo.js` and serve `dist/pages/` over HTTP. The site includes the share image and a self-contained viewer.
 
 The portable file contains three original cases, 30 fictional observations and the replay engine. No package installation or account is required. The [release](https://github.com/jonathan0626/trace-atlas/releases/tag/v1.0.0) also includes sample reports and SHA-256 checksums.
 
