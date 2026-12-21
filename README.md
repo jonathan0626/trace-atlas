@@ -10,7 +10,10 @@
 
 At 07:13, an archive read needs review. Three minutes later, a verified work order explains it. **Trace Atlas** lets you rewind the case and inspect exactly which observations changed the decision.
 
-![Desktop and mobile views of the same incident timeline](docs/images/dashboard.webp)
+<picture>
+  <source media="(max-width: 767px)" srcset="./docs/images/dashboard-mobile.webp">
+  <img src="./docs/images/dashboard.webp" width="100%" alt="Trace Atlas shows an archive read flagged at 07:13 and the matching work order verified at 07:16.">
+</picture>
 
 <p align="center">
   <a href="docs/images/desktop.webp">Desktop</a> ·
