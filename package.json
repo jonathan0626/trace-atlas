@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node --test",
     "build": "node tools/build.js",
+    "build:demo": "node tools/build-demo.js",
     "preview": "node tools/build.js",
     "release": "node tools/release.js"
   }
