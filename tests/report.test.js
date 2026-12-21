@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { cases } from "../src/cases.js";
 import { makeReport } from "../src/report.js";
+import { assessment } from "../src/views.js";
 
 function fixture() {
   const entries = [
@@ -52,6 +54,57 @@ test("every evidence link in the printable report targets a visible observation"
   for (const id of anchors) assert.ok(html.includes(`id="${id}"`));
   assert.match(html, /2026-03-01 00:01/);
   assert.doesNotMatch(html, /<script|<link|<img|https?:/i);
+});
+
+function checkEvidence(scenario, index) {
+  const { analysis, events } = JSON.parse(makeReport(scenario, index));
+  const html = makeReport(scenario, index, "html");
+  const panel = assessment(scenario, analysis);
+  const expected = [...analysis.evidence].sort();
+  const targets = [...html.matchAll(/href="#event-(\d+)"/g)].map(([, position]) => {
+    assert.ok(html.includes(`id="event-${position}"`));
+    return events[Number(position) - 1].id;
+  });
+  const buttons = [...panel.matchAll(/data-detail="([^"]+)"/g)].map(([, id]) => id);
+  assert.deepEqual(targets.sort(), expected, "HTML evidence at " + scenario.id + " step " + (index + 1));
+  assert.deepEqual(buttons.sort(), expected, "Dashboard evidence at " + scenario.id + " step " + (index + 1));
+  return { html, panel };
+}
+
+test("the dashboard and HTML report link exactly the JSON evidence at every replay step", () => {
+  for (const scenario of cases) {
+    for (const index of scenario.events.keys()) checkEvidence(scenario, index);
+  }
+});
+
+test("a closure leads back to its own record while preserving the matching approval", () => {
+  const scenario = fixture();
+  const approval = scenario.events.at(-1);
+  scenario.events.push(
+    { ...approval, id: "another", minute: 7, actor: "studio-04" },
+    { ...approval, id: "closure", minute: 8, kind: "closed", title: "Review complete" },
+  );
+  const { html, panel } = checkEvidence(scenario, 5);
+  assert.match(html, /href="#event-6"[^>]*>closure/);
+  assert.match(panel, /data-detail="closure".*View closure record.*View approval record/s);
+  const rewound = checkEvidence(scenario, 3);
+  assert.doesNotMatch(rewound.html + rewound.panel, /Review complete|closure/);
+});
+
+test("an earlier approval links to its position, including when some checks are pending", () => {
+  const scenario = fixture();
+  const approval = scenario.events.pop();
+  scenario.events[0].minute = 1;
+  scenario.events.unshift({ ...approval, minute: 0 });
+  const { html } = checkEvidence(scenario, 1);
+  assert.match(html, /href="#event-1"[^>]*>row-3/);
+  checkEvidence(scenario, 3);
+});
+
+test("pending checks and decision links never look ahead for missing records", () => {
+  const scenario = fixture();
+  Object.defineProperty(scenario.events, 1, { get() { throw new Error("Future accessed"); } });
+  checkEvidence(scenario, 0);
 });
 
 test("case and event text display literally in HTML", () => {

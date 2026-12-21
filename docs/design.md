@@ -39,7 +39,7 @@ This display surfaces a single leading group. The full observed event log remain
 
 ![Case 018 after a matching work order appears](images/approval.webp)
 
-In CASE-018, export step 7, advance one step and export again. The earlier snapshot excludes the approval. It stays unchanged as the timeline advances.
+In CASE-018, export step 7, advance one step and export again. Open the second HTML report and follow **Approval → E08** to the verified work order. The first snapshot still contains only the three linked signals and their surrounding observations.
 
 ## Boundaries
 

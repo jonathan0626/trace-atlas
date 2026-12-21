@@ -1,4 +1,4 @@
-import { analyze } from "./analysis.js";
+import { analyze, linkedDecisions } from "./analysis.js";
 
 const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const escape = text => String(text).replace(/[&<>"']/g, ch => entities[ch]);
@@ -58,6 +58,7 @@ p, dt, .labels, footer { color: var(--muted) }
 p { margin-top: 6px }
 dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px }
 dl div { border-left: 2px solid var(--line); padding-left: 14px }
+.decision { grid-column: 1 / -1; border-color: var(--accent) }
 dd { margin-top: 5px }
 a, li time { color: var(--accent); font-weight: 650; text-underline-offset: 3px }
 ol { list-style: none; padding: 0; margin-top: 4px }
@@ -95,13 +96,18 @@ footer { font-size: 13px; border-bottom: none }
 `;
 
 function checkList({ analysis, events }) {
-  return analysis.checks.map(check => {
-    const position = events.findIndex(event => event.id === check.eventId);
-    const link = check.met && position >= 0
-      ? `<a href="#event-${position + 1}">${escape(check.eventId)}</a>`
-      : "Unobserved";
-    return `<div><dt>${escape(check.title)}</dt><dd>${link}</dd></div>`;
-  }).join("");
+  const positions = new Map(events.map((event, i) => [event.id, i + 1]));
+  const link = (id, text) => `<a href="#event-${positions.get(id)}">${escape(text)}</a>`;
+  const checks = analysis.checks.map(check => {
+    const value = check.met ? link(check.eventId, check.eventId) : "Unobserved";
+    return `<div><dt>${escape(check.title)}</dt><dd>${value}</dd></div>`;
+  });
+  const decisions = linkedDecisions(events, analysis).map(event => {
+    const label = event.kind === "approved" ? "Approval" : "Closure";
+    return `<div class="decision"><dt>${label}</dt>
+      <dd>${link(event.id, event.id + " · " + event.title)}</dd></div>`;
+  });
+  return checks.concat(decisions).join("");
 }
 
 function observation(event, index, report) {
