@@ -1,3 +1,4 @@
+import { linkedDecisions } from "./analysis.js";
 import { icon } from "./icons.js";
 
 const laneInfo = {
@@ -79,15 +80,18 @@ export function timeline(scenario, index, result) {
 }
 
 export function assessment(scenario, result) {
-  const find = id => scenario.events.find(e => e.id === id);
+  const visible = new Map(scenario.events.slice(0, result.eventCount).map(event => [event.id, event]));
   const rows = result.checks.map(check => {
-    const event = find(check.eventId);
+    const event = visible.get(check.eventId);
     if (!event) return `<div class="criterion"><i></i>${escape(check.title)}<small>Pending</small></div>`;
     return `<button class="criterion met" data-detail="${escape(event.id)}"><i>${icon("Check", 13)}</i>
       ${escape(check.title)}<time>${clock(scenario, event.minute)}</time>${icon("ChevronRight", 14)}</button>`;
   }).join("");
-  const context = find(result.evidence[0]);
-  const resolution = result.evidence.map(find).find(e => ["approved", "closed"].includes(e.kind));
+  const context = visible.get(result.evidence[0]);
+  const decisions = linkedDecisions(scenario.events, result).map(event => {
+    const label = event.kind === "approved" ? "approval" : "closure";
+    return `<button class="method" data-detail="${escape(event.id)}">${icon("CircleCheck", 16)}View ${label} record ${icon("ChevronRight", 15)}</button>`;
+  }).join("");
   return `<div class="card-top"><h2>Assessment</h2>
       <span class="badge ${result.status}"><i></i>${states[result.status]}</span></div>
     <div class="insight">
@@ -99,9 +103,7 @@ export function assessment(scenario, result) {
       <span>${icon("UserRound", 14)}${escape(context.actor)}</span>
       <span>${icon("Monitor", 14)}${escape(context.asset)}</span>
     </div>` : ""}
-    ${resolution
-      ? `<button class="method" data-detail="${escape(resolution.id)}">${icon("CircleCheck", 16)}View ${resolution.kind === "approved" ? "approval" : "closure"} record ${icon("ChevronRight", 15)}</button>`
-      : `<button class="method" data-action="guide">${icon("Network", 16)}How signals are linked ${icon("ChevronRight", 15)}</button>`}`;
+    ${decisions || `<button class="method" data-action="guide">${icon("Network", 16)}How signals are linked ${icon("ChevronRight", 15)}</button>`}`;
 }
 
 export function filterEvents(scenario, index, query, source) {

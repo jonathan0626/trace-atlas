@@ -163,6 +163,15 @@ function summarize({ status, chain, resolution }, events) {
   };
 }
 
+// The dashboard and printable report must both link to the record behind the
+// headline first. A closure can follow an approval for the same sequence.
+export function linkedDecisions(events, analysis) {
+  return events.slice(0, analysis.eventCount)
+    .filter(event => (event.kind === "approved" || event.kind === "closed") &&
+      analysis.evidence.includes(event.id))
+    .reverse();
+}
+
 /** Return a fresh decision for the selected event (zero-based, inclusive). */
 export function analyze(scenario, index = scenario?.events?.length - 1) {
   const events = visibleEvents(scenario, index);
