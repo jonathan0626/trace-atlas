@@ -48,15 +48,18 @@ In CASE-018, export step 7, advance one step and export again. Open the second H
 | [cases.js](../src/cases.js) | Three fictional cases with UTC start times and integer minute offsets |
 | [analysis.js](../src/analysis.js) | Prefix validation, grouping, evidence selection and decision text |
 | [views.js](../src/views.js) | SVG connections, time labels, filtering, dialogs and accessible labels |
-| [app.js](../src/app.js) | Navigation, playback, cursor updates and local downloads |
+| [navigation.js](../src/navigation.js) | Step links, history entries and in-memory table filters |
+| [app.js](../src/app.js) | Playback, cursor updates, view changes and local downloads |
 | [report.js](../src/report.js) | Export an explicit field list in JSON or self-contained HTML |
 | [cli.js](../cli.js) | Validate a case ID, one-based step and format, then write to standard output |
 | [build.js](../tools/build.js) | Embed the modules, local artwork, font and license notices in an offline document |
 
-The interface works entirely in memory. Reloading resets the replay. Downloads are the only records a visitor explicitly saves. The single-file build limits resources with a content security policy and contains no remote data client.
+The URL fragment records the view, case ID and one-based step, such as `#events/CASE-018/8`. Legacy view links still open at the first case's decision point. Missing or invalid steps fall back to the selected case's decision point. Playback and scrubbing replace the current history entry. Opening a view, switching cases and jumping from event details create entries that Back and Forward can revisit.
+
+Search text and source filters live in memory, keyed by a history entry ID. They clear on reload. Copy link builds a public demo URL from the position alone, even when the viewer runs from a local file. The single-file build limits resources with a content security policy and contains no remote data client.
 
 ## Verification
 
 Run `node --test` for the built-in test suite. It covers time boundaries, out-of-order data, repeated signals, independent accounts, approvals, rewinding, export consistency, escaping and timeline rendering across every case step.
 
-For a manual check, open the portable file with networking disabled. Play through each case, use the event log to filter by a source, then export both formats. The reports should match the unfiltered prefix. At narrow widths the assessment moves below the chart and details remain accessible through the event title.
+For a manual check, open the portable file with networking disabled. Advance CASE-018 to step 8 and reload. The assessment should still show the matched approval. In the event log, search for `reviewer` and filter by Identity. Jump to E03, then go Back. Both filtered events should return. Export both formats and check that they contain all eight observed events. At narrow widths the assessment moves below the chart and details remain accessible through the event title.

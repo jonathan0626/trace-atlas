@@ -157,7 +157,13 @@ export function exportOptions(scenario, index) {
     <button class="choice" data-export="html">${icon("FileText", 22)}
       <span><strong>HTML report</strong>Printable summary with evidence links</span>${icon("Download")}</button>
     <button class="choice" data-export="json">${icon("FileJson", 22)}
-      <span><strong>JSON data</strong>Observations and assessment details</span>${icon("Download")}</button>`;
+      <span><strong>JSON data</strong>Observations and assessment details</span>${icon("Download")}</button>
+    <h3><label for="share-link">Share ${escape(scenario.id)} · Step ${index + 1}</label></h3>
+    <div class="share-row">
+      <input id="share-link" readonly>
+      <button class="primary" data-action="copy">Copy link</button>
+    </div>
+    <p id="share-status" role="status">Opens the public demo without your filters.</p>`;
 }
 
 export const guide = `<p>These three fictional cases use a deterministic rule. No live devices or accounts are connected.</p>

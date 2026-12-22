@@ -2,26 +2,37 @@ import { cases } from "./cases.js";
 import { analyze } from "./analysis.js";
 import { makeReport } from "./report.js";
 import { icon } from "./icons.js";
+import { caseStart, createNavigation, fragment, parsePosition, routeNames, shareLink } from "./navigation.js";
 import * as view from "./views.js";
 
 const $ = id => document.getElementById(id);
 const action = name => document.querySelector(`[data-action="${name}"]`);
-const routeNames = ["replay", "events", "library"];
+const navigation = createNavigation(history, location);
 const speeds = [1, 2, 4, 0.5];
-const initialSteps = [9, 7, 8];
-let active = 0;
-let scenario = cases[active];
-let index = initialSteps[active] - 1;
+let active;
+let scenario;
+let index;
 let result;
 let route;
 let timer;
 let speed = 1;
 let noticeTimer;
 
+function position(name = route) {
+  return { route: name, active, index };
+}
+
 function drawTable() {
   const matches = view.filterEvents(scenario, index, $("query").value, $("source").value);
   $("total").textContent = matches.length;
   $("rows").innerHTML = view.eventLog(scenario, matches, result, route === "replay");
+  const more = $("rows").querySelector(".more");
+  if (more) more.setAttribute("href", fragment(position("events")));
+}
+
+function updateFilters() {
+  navigation.remember($("query").value, $("source").value);
+  drawTable();
 }
 
 function drawPlay() {
@@ -32,6 +43,10 @@ function drawPlay() {
 }
 
 function drawReplay() {
+  navigation.sync(position());
+  // Keep native links usable for copying and opening in another tab.
+  for (const name of routeNames) $("nav-" + name).setAttribute("href", fragment(position(name)));
+  document.querySelector(".brand").setAttribute("href", fragment(position("replay")));
   const event = scenario.events[index];
   const total = scenario.events.length;
   result = analyze(scenario, index);
@@ -71,15 +86,14 @@ function play() {
   drawPlay();
 }
 
-function resetFilters() {
-  $("query").value = "";
-  $("source").value = "all";
-}
-
 function drawPage() {
+  $("dialog").close();
+  const state = navigation.restore();
+  ({ route, active, index } = state);
+  scenario = cases[active];
+  $("query").value = state.query;
+  $("source").value = state.source;
   pause();
-  const hash = location.hash.slice(1);
-  route = routeNames.includes(hash) ? hash : "replay";
   $("library").hidden = route !== "library";
   $("case").hidden = route === "library";
   $("replay").hidden = route !== "replay";
@@ -103,10 +117,9 @@ function drawPage() {
   if (route === "events") {
     $("facts").innerHTML = `<span>${icon("Clock3", 15)}Through ${view.clock(scenario, scenario.events[index].minute)} UTC</span>
       <span>${index + 1} of ${scenario.events.length} events</span>
-      <a href="#replay">Return to replay</a>`;
+      <a href="${fragment(position("replay"))}">Return to replay</a>`;
   }
   drawReplay();
-  if (hash === "main") $("main").focus();
   window.scrollTo(0, 0);
 }
 
@@ -118,9 +131,8 @@ function openDialog(title, content) {
   $("dialog").scrollTop = 0;
 }
 
-function backToReplay() {
-  $("dialog").close();
-  if (location.hash !== "#replay") history.pushState(null, "", "#replay");
+function visit(next, carryFilters = true) {
+  navigation.visit(next, carryFilters);
   drawPage();
 }
 
@@ -155,27 +167,42 @@ const actions = {
   close: () => $("dialog").close(),
   guide: () => openDialog("How it works", view.guide),
   cases: () => openDialog("Switch case", view.library(cases, active)),
-  export: () => openDialog("Export report", view.exportOptions(scenario, index)),
-  reset() { resetFilters(); drawTable(); $("query").focus(); },
+  export() {
+    openDialog("Export report", view.exportOptions(scenario, index));
+    $("share-link").value = shareLink(position());
+  },
+  async copy() {
+    const field = $("share-link");
+    const status = $("share-status");
+    try {
+      await navigator.clipboard.writeText(field.value);
+      status.textContent = "Link copied.";
+    } catch {
+      field.select();
+      status.textContent = "Copy the selected link manually.";
+    }
+  },
+  reset() {
+    $("query").value = "";
+    $("source").value = "all";
+    updateFilters();
+    $("query").focus();
+  },
 };
 
 document.addEventListener("click", event => {
-  if (event.target.closest('a[href="#replay"]') && location.hash === "#replay") {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
     event.preventDefault();
-    window.scrollTo(0, 0);
-    return;
+    if (link.hash === "#main") return $("main").focus();
+    if (link.hash === location.hash) return window.scrollTo(0, 0);
+    return visit(parsePosition(link.hash));
   }
   const target = event.target.closest("[data-action],[data-detail],[data-case],[data-seek],[data-jump],[data-export]");
   if (!target) return;
   const data = target.dataset;
   if (data.action) return actions[data.action]();
-  if (data.case !== undefined) {
-    active = Number(data.case);
-    scenario = cases[active];
-    index = initialSteps[active] - 1;
-    resetFilters();
-    backToReplay();
-  }
+  if (data.case !== undefined) return visit(caseStart(Number(data.case)), false);
   if (data.detail) {
     const row = scenario.events.find(e => e.id === data.detail);
     openDialog("Event details", view.details(scenario, row, result));
@@ -185,9 +212,8 @@ document.addEventListener("click", event => {
     if (event.detail === 0) $("plot").querySelector('[aria-current="true"]').focus();
   }
   if (data.jump) {
-    index = scenario.events.findIndex(e => e.id === data.jump);
-    resetFilters();
-    backToReplay();
+    const next = scenario.events.findIndex(e => e.id === data.jump);
+    visit({ route: "replay", active, index: next }, false);
   }
   if (data.export) download(data.export);
 });
@@ -211,9 +237,12 @@ const narrow = window.matchMedia("(max-width: 380px)");
 function setPlaceholder() { $("query").placeholder = narrow.matches ? "Search" : "Search events"; }
 narrow.addEventListener("change", setPlaceholder);
 setPlaceholder();
-$("query").addEventListener("input", drawTable);
-$("source").addEventListener("change", drawTable);
-window.addEventListener("hashchange", () => { $("dialog").close(); drawPage(); });
+$("query").addEventListener("input", updateFilters);
+$("source").addEventListener("change", updateFilters);
+window.addEventListener("popstate", drawPage);
+window.addEventListener("hashchange", () => {
+  if (location.hash !== fragment(position())) drawPage();
+});
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 document.querySelectorAll("[data-icon]").forEach(el => { el.outerHTML = icon(el.dataset.icon); });
 drawPage();
