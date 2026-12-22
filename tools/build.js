@@ -10,7 +10,7 @@ const uri = (mime, data) => `data:${mime};base64,${Buffer.from(data).toString("b
 const asset = (mime, name) => uri(mime, readFileSync(resolve(root, "assets", name)));
 const imports = {};
 
-for (const name of ["cases", "analysis", "report", "views", "icons", "app"]) {
+for (const name of ["cases", "analysis", "report", "views", "icons", "navigation", "app"]) {
   const text = read(`src/${name}.js`).replace(/from "\.\/(\w+)\.js"/g, 'from "atlas-$1"');
   imports["atlas-" + name] = uri("text/javascript", text);
 }

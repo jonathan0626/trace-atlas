@@ -32,7 +32,7 @@ test("the single page embeds the checked-in synthetic cases and all application 
   const map = html.match(/<script type="importmap">(.+?)<\/script>/);
   assert.ok(map, "Missing import map");
   const { imports } = JSON.parse(map[1]);
-  const names = ["analysis", "app", "cases", "icons", "report", "views"];
+  const names = ["analysis", "app", "cases", "icons", "navigation", "report", "views"];
   assert.deepEqual(Object.keys(imports).sort(), names.map(name => "atlas-" + name));
   for (const name of names) {
     const href = imports["atlas-" + name];
