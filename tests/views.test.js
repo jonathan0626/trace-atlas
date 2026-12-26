@@ -12,6 +12,21 @@ test("filtering cuts off future observations before matching queries", () => {
   assert.deepEqual(filterEvents(sample, 7, "07:16", "all").map(e => e.id), ["E08"]);
 });
 
+test("search combines fields within one visible event and respects quoted phrases", () => {
+  const ids = (query, cursor = 8, source = "all") =>
+    filterEvents(cases[0], cursor, query, source).map(e => e.id);
+  const phrase = 'USER-042  21:11 "check-in overdue"';
+  assert.deepEqual(ids(phrase), ["E06"]);
+  assert.deepEqual(ids(phrase, 4), []);
+  assert.deepEqual(ids(phrase, 8, "policy"), []);
+  assert.deepEqual(ids('studio-07 "check-in over'), ["E06"]);
+  assert.deepEqual(ids('21:11 "workstation overdue"'), []);
+  assert.deepEqual(ids('21:11 workstation overdue'), ["E06"]);
+  assert.deepEqual(ids("E01 E02"), []);
+  assert.deepEqual(ids('  ""  '), ids(""));
+  assert.deepEqual(ids(".*"), []);
+});
+
 test("the current cursor has exactly one marker in all 30 frames", () => {
   for (const c of cases) {
     for (const [index] of c.events.entries()) {

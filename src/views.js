@@ -107,11 +107,17 @@ export function assessment(scenario, result) {
 }
 
 export function filterEvents(scenario, index, query, source) {
-  const text = query.trim().toLowerCase();
-  return scenario.events.slice(0, index + 1).reverse().filter(e =>
-    (source === "all" || source === e.lane) &&
-    [e.id, e.actor, e.asset, e.title, e.lane, e.detail, clock(scenario, e.minute)].some(value =>
-      value.toLowerCase().includes(text)));
+  // A closing quote is optional while typing. Each phrase must stay in one
+  // field, but the terms may span multiple fields of the same event.
+  const terms = query.toLowerCase().split('"').flatMap((part, i) =>
+    i % 2 ? [part.trim()] : part.split(/\s+/)).filter(Boolean);
+  return scenario.events.slice(0, index + 1).reverse().filter(e => {
+    if (source !== "all" && source !== e.lane) return false;
+    if (!terms.length) return true;
+    const fields = [e.id, e.actor, e.asset, e.title, e.lane, e.detail, clock(scenario, e.minute)]
+      .map(value => value.toLowerCase());
+    return terms.every(term => fields.some(value => value.includes(term)));
+  });
 }
 
 export function eventLog(scenario, matches, result, compact) {
@@ -171,6 +177,8 @@ export const guide = `<p>These three fictional cases use a deterministic rule. N
   <p>A new session, a missing device check-in and an archive read must occur in order for the same account and device within 15 minutes.</p>
   <h3>Review the context</h3>
   <p>A completed sequence stays open for review until a matching approval or closure explains it. A review flag alone cannot prove misuse.</p>
+  <h3>Find an event</h3>
+  <p>Combine a time, account, device or phrase. Try <strong>user-042 21:11 "check-in overdue"</strong> in CASE-017. All terms must match one event visible at the current step.</p>
   <h3>Move through time</h3>
   <p>Select a point on the timeline to jump to it. Choose a linked signal or event row for details. The assessment only uses events up to the cursor.</p>
   <div class="keys"><kbd>Space</kbd> Play or pause <kbd>←</kbd><kbd>→</kbd> Step</div>`;

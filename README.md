@@ -31,6 +31,8 @@ At [07:13](https://jonathan0626.github.io/trace-atlas/#replay/CASE-018/7), an ar
 
 Open the [live demo](https://jonathan0626.github.io/trace-atlas/) or [download the offline HTML](https://github.com/jonathan0626/trace-atlas/releases/download/v1.0.0/Trace-Atlas.html) and open it in a modern browser. Choose **Case library → Print proof verification** and advance one step to see the approval change the assessment.
 
+**Find an event** in the live demo or a fresh build. Try `user-042 21:11 "check-in overdue"` in [CASE-017](https://jonathan0626.github.io/trace-atlas/#events/CASE-017/9). Search combines fields within one event and respects both the source filter and replay step.
+
 **Share a step** with **Export report → Copy link** in the live demo or a fresh local build. The link opens the same view, case and step on GitHub Pages. Back restores your previous filters in the same tab. Sharing and reloading leave those filters out. The v1.0.0 download predates step links.
 
 To build `dist/Trace-Atlas.html` from source, use Node.js 22 or later.
